@@ -1,0 +1,12 @@
+{
+  "id": "discord-world-backup",
+  "title": "Discord World Backup",
+  "description": "Backup diário do mundo (dados) enviado para um webhook do Discord.",
+  "version": "1.0.0",
+  "compatibility": { "minimum": "13", "verified": "13" },
+  "authors": [{ "name": "fernandowrpg" }],
+  "esmodules": ["scripts/main.js"],
+  "url": "https://github.com/fernandowrpg/foundry-discord-bk",
+  "manifest": "https://github.com/fernandowrpg/foundry-discord-bk/releases/latest/download/module.json",
+  "download": "https://github.com/fernandowrpg/foundry-discord-bk/releases/download/v1.0.0/module.zip"
+}
