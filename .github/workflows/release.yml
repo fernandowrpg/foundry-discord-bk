@@ -1,7 +1,11 @@
 name: Release
 
+# Publica uma release quando:
+# - há push na main e a versão do module.json ainda não tem tag (v<versão>);
+# - ou alguém envia uma tag v* manualmente.
 on:
   push:
+    branches: [main]
     tags: ["v*"]
 
 permissions:
@@ -12,20 +16,44 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Definir versão
+        id: ver
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            TAG="$GITHUB_REF_NAME"
+          else
+            TAG="v$(jq -r .version module.json)"
+            if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+              echo "Tag $TAG já existe; nada a publicar. Suba a versão no module.json para gerar uma release."
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
 
       - name: Atualizar versão e download no module.json
+        if: steps.ver.outputs.skip == 'false'
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          DOWNLOAD="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/module.zip"
+          TAG="${{ steps.ver.outputs.tag }}"
+          VERSION="${TAG#v}"
+          DOWNLOAD="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/module.zip"
           jq --arg v "$VERSION" --arg d "$DOWNLOAD" '.version=$v | .download=$d' module.json > tmp.json
           mv tmp.json module.json
 
       - name: Empacotar módulo
+        if: steps.ver.outputs.skip == 'false'
         run: zip -r module.zip module.json scripts restore-macro.js README.md
 
       - name: Publicar release
+        if: steps.ver.outputs.skip == 'false'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           files: |
             module.json
             module.zip

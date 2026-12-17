@@ -22,7 +22,6 @@ Em **Configurações → Configurar módulos → Discord World Backup**, clique 
 Também dá para chamar por macro: `game.modules.get("discord-world-backup").api.restoreBackup()` (veja [`restore-macro.js`](restore-macro.js)).
 
 ## Publicar nova versão
-```
-git tag v1.0.1 && git push origin v1.0.1
-```
-O workflow gera a release com `module.json` e `module.zip`.
+Suba o campo `version` no `module.json` (ex.: `1.1.1`) e faça push na `main`. O workflow cria a tag `v<versão>` e a release com `module.json` e `module.zip`. Se a tag da versão já existir, nada é publicado.
+
+Também funciona enviando a tag manualmente: `git tag v1.1.1 && git push origin v1.1.1`.
