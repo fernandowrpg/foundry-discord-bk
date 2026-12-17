@@ -17,7 +17,9 @@ https://github.com/fernandowrpg/foundry-discord-bk/releases/latest/download/modu
 O backup inclui atores, itens, cenas, diários, tabelas, playlists, macros, cartas, combates, pastas, compêndios do mundo e configurações. Não inclui imagens/áudio. Arquivos acima de 9 MB são enviados em partes.
 
 ## Restauração
-Crie uma macro do tipo **Script** com o conteúdo de [`restore-macro.js`](restore-macro.js) e execute como GM. Selecione o `.json.gz` (ou todas as partes `.partNN`) e escolha **Mesclar** ou **Substituir**.
+Em **Configurações → Configurar módulos → Discord World Backup**, clique em **Importar arquivo de backup** (só GM). Selecione o `.json.gz` baixado do Discord (ou todas as partes `.partNN` de uma vez), escolha **Mesclar** (só cria o que não existe) ou **Substituir** (apaga o atual e recria), marque as coleções, compêndios e/ou configurações e confirme. Depois recarregue a página (F5).
+
+Também dá para chamar por macro: `game.modules.get("discord-world-backup").api.restoreBackup()` (veja [`restore-macro.js`](restore-macro.js)).
 
 ## Publicar nova versão
 ```

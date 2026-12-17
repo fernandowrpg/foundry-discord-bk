@@ -1,3 +1,5 @@
+import { restoreBackup } from "./restore.js";
+
 const MOD = "discord-world-backup";
 const CHUNK = 9 * 1024 * 1024; // Discord: ~10 MB por arquivo sem boost
 const CHECK_EVERY_MS = 60 * 60 * 1000; // verifica a cada 1h com a mesa aberta
@@ -27,14 +29,23 @@ Hooks.once("init", () => {
     name: "Backup agora", label: "Fazer backup agora", icon: "fas fa-floppy-disk",
     type: RunNowApp, restricted: true
   });
+  game.settings.registerMenu(MOD, "restore", {
+    name: "Restaurar backup", label: "Importar arquivo de backup",
+    hint: "Selecione o .json.gz (ou todas as partes .partNN) baixado do Discord e restaure os dados neste mundo.",
+    icon: "fas fa-upload", type: RestoreApp, restricted: true
+  });
 });
 
 class RunNowApp extends foundry.applications.api.ApplicationV2 {
   async render() { backupNow(true); return this; }
 }
 
+class RestoreApp extends foundry.applications.api.ApplicationV2 {
+  async render() { restoreBackup(); return this; }
+}
+
 Hooks.once("ready", () => {
-  game.modules.get(MOD).api = { backupNow };
+  game.modules.get(MOD).api = { backupNow, restoreBackup };
   if (!game.user.isGM) return;
   maybeBackup();
   setInterval(maybeBackup, CHECK_EVERY_MS);
